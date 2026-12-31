@@ -1,1 +1,5 @@
-"build": "mkdir -p public && cp index.html public/ && cp -R Asset public/"
+{
+  "scripts": {
+    "build": "mkdir -p public && cp index.html public/ && cp -R Asset public/"
+  }
+}
