@@ -1,56 +1,58 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Screen Preview</title>
+
 <style>
-html,body {
-  margin:0;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  background:#090909;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090909;
+}
+
 #portfolio {
-  width:100%;
-  height:100%;
-  border:0;
-  display:block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 900px;
+  border: none;
+  transform-origin: top left;
 }
 </style>
 </head>
+
 <body>
+
 <iframe id="portfolio" src="/?screen-preview=1"></iframe>
 
 <script>
 const frame = document.getElementById("portfolio");
 
-frame.onload = () => {
-  const win = frame.contentWindow;
-  const doc = frame.contentDocument;
+function resizeFrame() {
+  const scale = Math.min(
+    window.innerWidth / 1440,
+    window.innerHeight / 900
+  );
 
-  let direction = 1;
-  let last = performance.now();
+  frame.style.transform = `scale(${scale})`;
+  frame.style.left = `${(window.innerWidth - 1440 * scale) / 2}px`;
+  frame.style.top = `${(window.innerHeight - 900 * scale) / 2}px`;
+}
 
-  function animate(now) {
-    const page = doc.documentElement;
-    const max = page.scrollHeight - win.innerHeight;
-
-    if (max > 0) {
-      const delta = Math.min(now - last, 50);
-      win.scrollTo(0, win.scrollY + direction * delta * 0.25);
-
-      if (win.scrollY >= max - 2) direction = -1;
-      if (win.scrollY <= 2) direction = 1;
-    }
-
-    last = now;
-    requestAnimationFrame(animate);
-  }
-
-  requestAnimationFrame(animate);
-};
+frame.onload = resizeFrame;
+window.addEventListener("resize", resizeFrame);
 </script>
+
 </body>
 </html>
