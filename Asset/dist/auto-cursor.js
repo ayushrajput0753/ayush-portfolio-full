@@ -20,7 +20,12 @@
       const target = document.querySelector(step.selector);
 
       if (!target) {
-        index = (index + 1) % steps.length;
+        index++;
+
+if (index >= steps.length) {
+  cursor.style.display = "none";
+  return;
+}
         setTimeout(moveNext, 1500);
         return;
       }
@@ -40,7 +45,12 @@
 
         setTimeout(() => {
           cursor.classList.remove("clicking");
-          index = (index + 1) % steps.length;
+          index++;
+
+if (index >= steps.length) {
+  cursor.style.display = "none";
+  return;
+}
           setTimeout(moveNext, 1800);
         }, 500);
       }, 900);
