@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,8 +22,10 @@ html, body {
 
 #portfolio {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1440px;
-  height: 900px;
+  height: 960px;
   border: none;
   transform-origin: top left;
 }
@@ -36,59 +39,130 @@ html, body {
 <script>
 const frame = document.getElementById("portfolio");
 
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
 function resizeFrame() {
-  const scale = Math.max(
+  const scale = Math.min(
     window.innerWidth / 1440,
-    window.innerHeight / 900
+    window.innerHeight / 960
   );
 
   frame.style.transform = `scale(${scale})`;
-  frame.style.left = `${(window.innerWidth - 1440 * scale) / 2}px`;
-  frame.style.top = `${(window.innerHeight - 900 * scale) / 2}px`;
+  frame.style.left =
+    `${(window.innerWidth - 1440 * scale) / 2}px`;
+  frame.style.top =
+    `${(window.innerHeight - 960 * scale) / 2}px`;
 }
 
 window.addEventListener("resize", resizeFrame);
 resizeFrame();
 
-frame.onload = function () {
+frame.addEventListener("load", startAnimation);
+
+async function startAnimation() {
   const win = frame.contentWindow;
   const doc = frame.contentDocument;
 
-  let direction = 1;
-  let lastTime = performance.now();
+  if (!win || !doc) return;
 
-  function animate(now) {
-    const page = doc.scrollingElement;
-    const maxScroll = page.scrollHeight - win.innerHeight;
+  await sleep(1500);
 
-    if (maxScroll > 0) {
-      const delta = Math.min(now - lastTime, 50);
-      let next = win.scrollY + direction * delta * 0.08;
+  // Animated mouse cursor
+  const cursor = doc.createElement("div");
 
-      if (next >= maxScroll) {
-        next = maxScroll;
-        direction = -1;
-      }
+  cursor.style.cssText = `
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    box-shadow: 0 0 18px #6c8cff;
+    z-index: 9999999;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: left .8s ease, top .8s ease,
+                transform .2s ease, background .2s ease;
+  `;
 
-      if (next <= 0) {
-        next = 0;
-        direction = 1;
-      }
+  doc.body.appendChild(cursor);
 
-      win.scrollTo(0, next);
-    }
+  // Find portfolio navigation links
+  const links = [
+    ...doc.querySelectorAll(
+      'header a[href^="#"], nav a[href^="#"]'
+    )
+  ].filter((link, index, arr) =>
+    link.getAttribute("href").length > 1 &&
+    arr.indexOf(link) === index
+  );
 
-    lastTime = now;
-    requestAnimationFrame(animate);
+  async function moveCursor(element) {
+    if (!element || !element.isConnected) return;
+
+    const rect = element.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
+
+    cursor.style.left =
+      `${rect.left + rect.width / 2}px`;
+
+    cursor.style.top =
+      `${rect.top + rect.height / 2}px`;
+
+    await sleep(1100);
+
+    // Click animation
+    cursor.style.transform =
+      "translate(-50%,-50%) scale(.7)";
+
+    cursor.style.background = "#8ca5ff";
+
+    element.click();
+
+    await sleep(350);
+
+    cursor.style.transform =
+      "translate(-50%,-50%) scale(1)";
+
+    cursor.style.background =
+      "rgba(255,255,255,.15)";
+
+    await sleep(2200);
   }
 
-  requestAnimationFrame(animate);
-};
+  async function tour() {
+    while (true) {
+
+      // Visit navigation links
+      for (const link of links) {
+        await moveCursor(link);
+      }
+
+      // Scroll to bottom
+      win.scrollTo({
+        top: doc.documentElement.scrollHeight,
+        behavior: "smooth"
+      });
+
+      await sleep(3500);
+
+      // Return to top
+      win.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+      await sleep(3500);
+    }
+  }
+
+  tour();
+}
 </script>
 
 </body>
 </html>
-
-
- 
-
