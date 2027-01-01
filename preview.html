@@ -27,7 +27,16 @@
  <iframe id="portfolio" src="/?screen-preview=1" title="Ayush Portfolio"></iframe>
 
 <script>
-  const frame = document.getElementById("portfolio");
+  frame.style.width = "1440px";
+frame.style.height = "900px";
+frame.style.transformOrigin = "top left";
+
+const scale = Math.min(
+  frame.parentElement.clientWidth / 1440,
+  frame.parentElement.clientHeight / 900
+);
+
+frame.style.transform = `scale(${scale})`;
 
   frame.addEventListener("load", () => {
     const doc = frame.contentDocument;
