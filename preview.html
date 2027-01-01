@@ -1,89 +1,56 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio Screen Preview</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #090909;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      pointer-events: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#090909;
+}
+#portfolio {
+  width:100%;
+  height:100%;
+  border:0;
+  display:block;
+}
+</style>
 </head>
 <body>
- <iframe id="portfolio" src="/?screen-preview=1" title="Ayush Portfolio"></iframe>
+<iframe id="portfolio" src="/?screen-preview=1"></iframe>
 
 <script>
+const frame = document.getElementById("portfolio");
 
-  frame.addEventListener("load", () => {
-    const doc = frame.contentDocument;
+frame.onload = () => {
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
 
-    if (!doc) return;
+  let direction = 1;
+  let last = performance.now();
 
-    const reel = doc.querySelector(".contact-reel");
-    if (reel) reel.style.display = "none";
+  function animate(now) {
+    const page = doc.documentElement;
+    const max = page.scrollHeight - win.innerHeight;
 
-    // Disable smooth scrolling inside the preview
-    doc.documentElement.style.scrollBehavior = "auto";
-    if (doc.body) {
-      doc.body.style.scrollBehavior = "auto";
+    if (max > 0) {
+      const delta = Math.min(now - last, 50);
+      win.scrollTo(0, win.scrollY + direction * delta * 0.25);
+
+      if (win.scrollY >= max - 2) direction = -1;
+      if (win.scrollY <= 2) direction = 1;
     }
 
-    const page = doc.scrollingElement || doc.documentElement;
+    last = now;
+    requestAnimationFrame(animate);
+  }
 
-    let position = 0;
-    let direction = 1;
-    let lastTime = 0;
-
-    function scrollPage(time) {
-      if (!lastTime) lastTime = time;
-
-      const delta = Math.min(time - lastTime, 40);
-      lastTime = time;
-
-      const max = Math.max(
-        0,
-        page.scrollHeight - doc.documentElement.clientHeight
-      );
-
-      if (max <= 0) {
-        requestAnimationFrame(scrollPage);
-        return;
-      }
-
-      position += direction * delta * 0.07;
-
-      if (position >= max) {
-        position = max;
-        direction = -1;
-      }
-
-      if (position <= 0) {
-        position = 0;
-        direction = 1;
-      }
-
-      page.scrollTop = position;
-
-      requestAnimationFrame(scrollPage);
-    }
-
-    requestAnimationFrame(scrollPage);
-  });
+  requestAnimationFrame(animate);
+};
 </script>
- 
 </body>
 </html>
