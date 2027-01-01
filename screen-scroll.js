@@ -1,20 +1,21 @@
 
 (function () {
+  // Prevent the preview page from creating another preview
+  if (new URLSearchParams(location.search).has("screen-preview")) return;
+
   function installScreenPreview() {
     const screen = document.querySelector(".reel-screen");
 
     if (!screen || screen.querySelector(".live-screen-preview")) return;
 
-    // Remove the old static image and text
     screen.querySelector(".media-image")?.remove();
     screen.querySelector(".reel-screen-title")?.remove();
     screen.querySelector(".play-circle")?.remove();
 
-    // Create live animated website preview
     const iframe = document.createElement("iframe");
     iframe.className = "live-screen-preview";
     iframe.src = "/preview.html";
-    iframe.title = "Ayush Portfolio Animated Preview";
+    iframe.title = "Ayush Portfolio Preview";
     iframe.loading = "lazy";
 
     Object.assign(iframe.style, {
