@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Screen Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090909;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="portfolio" src="./" title="Ayush Portfolio"></iframe>
+
+  <script>
+    const frame = document.getElementById("portfolio");
+
+    frame.addEventListener("load", () => {
+      const doc = frame.contentDocument;
+      const reel = doc.querySelector(".contact-reel");
+
+      if (reel) reel.style.display = "none";
+
+      const page = doc.scrollingElement;
+      let position = 0;
+      let direction = 1;
+      let lastTime = 0;
+
+      function scrollPage(time) {
+        if (!lastTime) lastTime = time;
+        const delta = Math.min(time - lastTime, 40);
+        lastTime = time;
+
+        const max = page.scrollHeight - frame.clientHeight;
+
+        position += direction * delta * 0.035;
+
+        if (position >= max) {
+          position = max;
+          direction = -1;
+        }
+
+        if (position <= 0) {
+          position = 0;
+          direction = 1;
+        }
+
+        page.scrollTop = position;
+        requestAnimationFrame(scrollPage);
+      }
+
+      requestAnimationFrame(scrollPage);
+    });
+  </script>
+</body>
+</html>
