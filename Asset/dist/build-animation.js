@@ -56,7 +56,7 @@
       });
     }
     setTimeout(function () { drift(true); }, 400);
-    setInterval(function () { if (!document.hidden) drift(false); }, 950);
+    var drifting = setInterval(function () { if (!document.hidden) drift(false); }, 950);
     function plus() {
       var p = node('c', 'transform:translate(' + rand(innerWidth) + 'px,' + rand(innerHeight) + 'px)');
       p.innerHTML = '<svg width="14" height="14"><path d="M7 1v12M1 7h12" stroke="#fff" stroke-width="2"/></svg>';
@@ -200,8 +200,46 @@
       });
     }
     var pending;
-    new MutationObserver(function () { clearTimeout(pending); pending = setTimeout(scan, 60); })
-      .observe(document.body, {childList: true, subtree: true});
+    var mo = new MutationObserver(function () { clearTimeout(pending); pending = setTimeout(scan, 60); });
+    mo.observe(document.body, {childList: true, subtree: true});
+
+    // Aakhri page: saare arrows ek saath click karte hain, phir animation band
+    function finale() {
+      clearInterval(drifting);
+      clearInterval(watcher);
+      cursors.forEach(function (c, i) {
+        var a = i / cursors.length * Math.PI * 2;
+        var x = innerWidth / 2 + Math.cos(a) * innerWidth * .3, y = innerHeight / 2 + Math.sin(a) * innerHeight * .3;
+        c.style.transition = 'transform .9s ease-in-out,opacity .6s';
+        c.style.opacity = 1;
+        move(c, x, y);
+        setTimeout(function () {
+          var ring = node('b', 'left:' + (x - 16) + 'px;top:' + (y - 16) + 'px;width:32px;height:32px;border:2px solid #fff;border-radius:50%');
+          ring.animate([{transform: 'scale(.2)', opacity: 1}, {transform: 'scale(1.6)', opacity: 0}], {duration: 550, fill: 'forwards'});
+          c.firstChild.animate([{transform: 'scale(1)'}, {transform: 'scale(.6)'}, {transform: 'scale(1)'}], {duration: 300});
+        }, 1100);
+      });
+      setTimeout(function () { cursors.forEach(function (c) { c.style.opacity = 0; }); }, 1900);
+      setTimeout(shutdown, 2600);
+    }
+    // Animation poori tarah band, saara content dikhao
+    function shutdown() {
+      clearInterval(drifting);
+      clearInterval(watcher);
+      mo.disconnect();
+      io.disconnect();
+      queue.length = 0;
+      document.querySelectorAll('.bx-hide').forEach(reveal);
+      layer.remove();
+    }
+    // User ka ek click ya tap: turant band
+    addEventListener('pointerdown', shutdown, {capture: true, once: true, passive: true});
+    var atEnd = 0, watcher = setInterval(function () {
+      var h = document.documentElement.scrollHeight;
+      var end = h > innerHeight * 1.5 && scrollY + innerHeight >= h - 4 && !queue.length;
+      atEnd = end ? atEnd + 1 : 0;
+      if (atEnd === 4) finale(); // lagbhag 2 second neeche rukne par
+    }, 500);
     // Pehle cursors udte hain, phir page banta hai
     scan();
   }
