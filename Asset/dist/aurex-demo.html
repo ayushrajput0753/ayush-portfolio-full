@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aurex - Try the demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090909;color:#eee;font-family:system-ui,sans-serif;text-align:center;padding:14px}
+.phone{width:min(360px,100%);height:700px;margin:10px auto;background:#000;border:8px solid #222;border-radius:36px;padding:22px 18px;display:flex;flex-direction:column;position:relative;overflow:hidden;text-align:left}
+h1{color:#8b3dff;text-align:center;margin:4px 0 8px;letter-spacing:4px}
+button{background:#7b2cf5;color:#fff;border:0;border-radius:8px;padding:11px 14px;font-size:14px;cursor:pointer}
+button.alt{background:#333}.row{display:flex;gap:8px}.row button{flex:1}
+input{width:100%;background:transparent;border:0;border-bottom:1px solid #555;color:#fff;padding:10px 2px;font-size:15px}
+h4{margin:16px 0 6px;color:#999;font-size:12px}
+.item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #1d1d1d;cursor:pointer}
+.item span{flex:1;font-size:14px}.item small{display:block;color:#777}
+.th{width:42px;height:42px;border-radius:8px}.list{flex:1;overflow:auto}
+.sheet{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;justify-content:center;padding:26px;gap:12px}
+.sheet.on{display:flex}.big{height:230px;border-radius:12px}
+.foot{text-align:center;color:#666;font-size:12px;padding-top:8px}
+p{color:#999;font-size:13px}a{color:#ff4d57}
+</style></head><body>
+<p>Web demo with sample files. Nothing on your device is read or deleted. <a href="/">Back to portfolio</a></p>
+<div class="phone">
+<h1>AUREX</h1><div id="status" style="font-size:14px;color:#bbb"></div>
+<div class="row" style="margin-top:10px"><button id="folders">Choose folders</button><button id="pin">Change PIN</button></div>
+<input id="q" placeholder="Search">
+<div class="list"><h4>ON YOUR PHONE (demo: tap to delete)</h4><div id="live"></div><h4>DELETED, KEPT IN AUREX (tap to restore)</h4><div id="gone"></div></div>
+<div class="foot">Founder: Ayush Rajput</div>
+<div class="sheet" id="sheet"></div>
+</div>
+<script>
+var files=[['Beach.jpg','#1e90c8,#f2c27b'],['Birthday.jpg','#c83c78,#ffb45a'],['Notes.pdf','#444,#999'],['College.jpg','#287850,#b4dc78'],['Sunset.jpg','#5a2a8c,#ff7850']]
+.map(function(f,i){return {name:f[0],bg:'linear-gradient(160deg,'+f[1]+')',gone:i>2}});
+var $=function(i){return document.getElementById(i)},sheet=$('sheet');
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function close(){sheet.className='sheet';sheet.textContent=''}
+function open(nodes){close();nodes.forEach(function(n){sheet.appendChild(n)});sheet.className='sheet on'}
+function btn(t,fn,cls){var b=el('button',t,cls);b.onclick=fn;return b}
+function draw(){
+  var q=$('q').value.toLowerCase(),n=0;$('live').textContent='';$('gone').textContent='';
+  files.forEach(function(f){
+    if(f.gone)n++;
+    if(f.name.toLowerCase().indexOf(q)<0)return;
+    var row=el('div','','item'),th=el('div','','th'),s=el('span',f.name);th.style.background=f.bg;
+    s.appendChild(el('small',f.gone?'Deleted just now':'Backed up'));row.appendChild(th);row.appendChild(s);
+    row.onclick=function(){
+      if(!f.gone){f.gone=true;draw();return}
+      var pic=el('div','','big');pic.style.background=f.bg;
+      open([el('h3',f.name),pic,btn('Restore',function(){f.gone=false;close();draw()}),
+        btn('Delete forever',function(){files.splice(files.indexOf(f),1);close();draw()},'alt'),btn('Cancel',close,'alt')]);
+    };
+    $(f.gone?'gone':'live').appendChild(row);
+  });
+  $('status').textContent='All files are safe. Deleted files: '+n;
+}
+$('q').oninput=draw;
+$('folders').onclick=function(){
+  var nodes=[el('h3','Folders to protect')];
+  ['DCIM','Pictures','Documents','Download'].forEach(function(name,i){var l=el('label'),c=el('input');c.type='checkbox';c.checked=i<3;c.style.width='auto';l.appendChild(c);l.appendChild(document.createTextNode('  '+name));nodes.push(l)});
+  nodes.push(btn('Save',close));open(nodes);
+};
+function lock(){var i=el('input');i.type='password';i.inputMode='numeric';i.placeholder='Any 4 digits';
+  open([el('h1','AUREX'),el('h3','Enter PIN'),i,btn('Unlock',function(){if(i.value.length>=4)close();else i.placeholder='At least 4 digits',i.value=''})]);sheet.style.background='#000'}
+$('pin').onclick=lock;
+draw();
+</script></body></html>
