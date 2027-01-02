@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Screen Preview</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090909;
+}
+
+#portfolio {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 960px;
+  border: none;
+  transform-origin: top left;
+}
+</style>
+</head>
+
+<body>
+
+<iframe id="portfolio" src="/?screen-preview=1"></iframe>
+
+<script>
+const frame = document.getElementById("portfolio");
+
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
+function resizeFrame() {
+  const scale = Math.min(
+    window.innerWidth / 1440,
+    window.innerHeight / 960
+  );
+
+  frame.style.transform = `scale(${scale})`;
+  frame.style.left =
+    `${(window.innerWidth - 1440 * scale) / 2}px`;
+  frame.style.top =
+    `${(window.innerHeight - 960 * scale) / 2}px`;
+}
+
+window.addEventListener("resize", resizeFrame);
+resizeFrame();
+
+frame.addEventListener("load", startAnimation);
+
+async function startAnimation() {
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+
+  if (!win || !doc) return;
+
+  await sleep(1500);
+
+  // Animated mouse cursor
+  const cursor = doc.createElement("div");
+
+  cursor.style.cssText = `
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    box-shadow: 0 0 18px #6c8cff;
+    z-index: 9999999;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: left .8s ease, top .8s ease,
+                transform .2s ease, background .2s ease;
+  `;
+
+  doc.body.appendChild(cursor);
+
+  // Find portfolio navigation links
+  const links = [
+    ...doc.querySelectorAll(
+      'header a[href^="#"], nav a[href^="#"]'
+    )
+  ].filter((link, index, arr) =>
+    link.getAttribute("href").length > 1 &&
+    arr.indexOf(link) === index
+  );
+
+  async function moveCursor(element) {
+    if (!element || !element.isConnected) return;
+
+    const rect = element.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
+
+    cursor.style.left =
+      `${rect.left + rect.width / 2}px`;
+
+    cursor.style.top =
+      `${rect.top + rect.height / 2}px`;
+
+    await sleep(1100);
+
+    // Click animation
+    cursor.style.transform =
+      "translate(-50%,-50%) scale(.7)";
+
+    cursor.style.background = "#8ca5ff";
+
+    // click() bahar wale page ko bhi scroll kar deta tha, isliye sirf andar scroll
+    const target = doc.getElementById(element.getAttribute("href").slice(1));
+    if (target) {
+      win.scrollTo({
+        top: target.getBoundingClientRect().top + win.scrollY - 70,
+        behavior: "smooth"
+      });
+    }
+
+    await sleep(350);
+
+    cursor.style.transform =
+      "translate(-50%,-50%) scale(1)";
+
+    cursor.style.background =
+      "rgba(255,255,255,.15)";
+
+    await sleep(2200);
+  }
+
+  async function tour() {
+    while (true) {
+
+      // Visit navigation links
+      for (const link of links) {
+        await moveCursor(link);
+      }
+
+      // Scroll to bottom
+      win.scrollTo({
+        top: doc.documentElement.scrollHeight,
+        behavior: "smooth"
+      });
+
+      await sleep(3500);
+
+      // Return to top
+      win.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+      await sleep(3500);
+    }
+  }
+
+  tour();
+}
+</script>
+
+</body>
+</html>
