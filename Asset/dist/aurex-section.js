@@ -16,7 +16,7 @@
     '<li>PIN lock</li><li>Choose which folders to protect</li><li>Search and photo preview</li>' +
     '<li>No internet permission: files stay on the phone</li></ul><div class="shots">' +
     ['Logo', 'PIN lock', 'Deleted files', 'Restore', 'Folders'].map(function (a, i) {
-      return '<img loading="lazy" src="' + base + 'aurex-' + (i + 1) + '.jpg" alt="Aurex ' + a + ' preview">';
+      return '<img loading="lazy" src="' + base + ["WhatsApp%20Image%202027-01-02%20at%2011.53.11%20AM.jpeg", "WhatsApp%20Image%202027-01-02%20at%2011.53.10%20AM.jpeg", "WhatsApp%20Image%202027-01-02%20at%2011.53.12%20AM.jpeg", "WhatsApp%20Image%202027-01-02%20at%2011.53.11%20AM%20%282%29.jpeg", "WhatsApp%20Image%202027-01-02%20at%2011.53.11%20AM%20%281%29.jpeg"][i] + '" alt="Aurex ' + a + ' preview">';
     }).join('') +
     '</div><p class="k">UI PREVIEWS. Android 11+. Early version; files must be backed up before deletion.</p>' +
     '<a class="go" href="' + base + 'aurex-demo.html">Try the demo</a>';
