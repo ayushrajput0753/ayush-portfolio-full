@@ -234,11 +234,14 @@
     }
     // User ka ek click ya tap: turant band
     addEventListener('pointerdown', shutdown, {capture: true, once: true, passive: true});
-    var atEnd = 0, watcher = setInterval(function () {
+    var atEnd = 0, still = 0, lastTop = 0, watcher = setInterval(function () {
       var h = document.documentElement.scrollHeight;
       var end = h > innerHeight * 1.5 && scrollY + innerHeight >= h - 4 && !queue.length;
       atEnd = end ? atEnd + 1 : 0;
-      if (atEnd === 4) finale(); // lagbhag 2 second neeche rukne par
+      still = Math.abs(scrollY - lastTop) < 2 ? still + 1 : 0;
+      lastTop = scrollY;
+      // neeche 2 second, ya kahin bhi 7 second ruke to khatam
+      if (atEnd === 4 || still === 14) finale();
     }, 500);
     // Pehle cursors udte hain, phir page banta hai
     scan();
