@@ -121,7 +121,14 @@ async function startAnimation() {
 
     cursor.style.background = "#8ca5ff";
 
-    element.click();
+    // click() bahar wale page ko bhi scroll kar deta tha, isliye sirf andar scroll
+    const target = doc.getElementById(element.getAttribute("href").slice(1));
+    if (target) {
+      win.scrollTo({
+        top: target.getBoundingClientRect().top + win.scrollY - 70,
+        behavior: "smooth"
+      });
+    }
 
     await sleep(350);
 
